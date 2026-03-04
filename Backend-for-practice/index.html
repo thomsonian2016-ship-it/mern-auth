@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend</title>
+</head>
+
+<body>
+    <h2 id="heading">hello</h2>
+    <button id="change-heading">change</button>
+    <form id="details-form">
+        <input id="product-id" type="text" placeholder="product id" />
+        <input id="product-name" type="text" placeholder="product name">
+        <button id="form-submit" type="submit">Submit</button>
+    </form>
+
+    <script>
+        const heading = document.getElementById("heading");
+        const changeBtn = document.getElementById("change-heading");
+        const submitForm = document.getElementById("details-form");
+        const pId = document.getElementById("product-id");
+        const pName = document.getElementById("product-name");
+
+        changeBtn.addEventListener('click', async () => {
+            console.log("done");
+            try {
+                const response = await fetch('http://localhost:8080/');
+                const data = await response.json();
+                heading.innerText = data.message;
+            } catch (error) {
+                return console.error("Fetch error:", error.message);
+            }
+
+        });
+
+        submitForm.addEventListener('submit', async(e)=>{
+            e.preventDefault();
+            const id = pId.value;
+            const name = pName.value;
+
+            const response = await fetch('http://localhost:8080/details', {
+                method: 'POST',
+                headers: {
+                    'Content-Type':'application/json'
+                },
+                body: JSON.stringify({id,name})
+            });
+            const data = await response.json();
+            console.log(data);
+        });
+
+    </script>
+</body>
+
+</html>
