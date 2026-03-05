@@ -10,9 +10,8 @@ dotenv.config({
 const startServer = async ()=>{
     try {
         console.log("MONGODB_URI:", process.env.MONGODB_URI);
-        console.log("yha tak aya1?");
-        await connectDB();
-        console.log("yha tak aya2?");
+
+        await connectDB();        
         
         app.on("error", (error)=>{
             console.log("Error", error);
