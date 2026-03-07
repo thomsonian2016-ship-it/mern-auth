@@ -1,5 +1,5 @@
 import { User } from "../models/user.model.js";
-import  bcrypt from "bcrypt"
+import bcrypt from "bcrypt"
 
 const registerUser = async (req, res) => {
     try {
@@ -13,7 +13,7 @@ const registerUser = async (req, res) => {
         //check if user exists already
         const exist = await User.findOne({ email: email.toLowerCase() });
         if (exist) {
-            return res.status(400).json({ message: "user already exists!" });
+            return res.status(400).json({ message: "User already exists!" });
         }
 
         //create user
@@ -25,12 +25,16 @@ const registerUser = async (req, res) => {
         });
 
         return res.status(201).json({
-            message: "user registered",
-            user: { username: user.username }
+            message: "User registered",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email
+            }
         })
 
     } catch (error) {
-        return res.status(500).json({ message: "internal server error :"+error.message })
+        return res.status(500).json({ message: "Internal server error :" + error.message })
     }
 }
 
@@ -43,16 +47,25 @@ const loginUser = async (req, res) => {
             return res.status(400).json({ message: "All fields required" });
         }
 
-        const user = await User.findOne({email: email.toLowerCase()});
-        if(!user) return res.status(400).json({message : "User not found"});
+        //find user with email
+        const user = await User.findOne({ email: email.toLowerCase() });
+        if (!user) return res.status(404).json({ message: "User not found" });
 
-        //const isMatch = await bcrypt.compare(password, user.password);
-        const isMatch = (password === user.password);
-        return res.status(200).json(isMatch ? {message:" login success"} : {message: `isMatch : ${isMatch}`});
+        //match password
+        const isMatch = await bcrypt.compare(password, user.password);
+
+        if (!isMatch) return res.status(401).json({ message: "Wrong password" });
+        return res.status(200).json({
+            message: "Login success",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email
+            }
+        });
 
     } catch (error) {
-        console.error(error);
-        res.status(400).json({message: "internal server error"});
+        res.status(500).json({ message: "Internal server error" });
     }
 }
 

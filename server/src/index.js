@@ -18,8 +18,9 @@ const startServer = async ()=>{
             throw error;
         });
 
-        app.listen(process.env.PORT || 8080, ()=>{
-            console.log("server is running at", process.env.PORT);
+        const port = process.env.PORT || 8080 ; 
+        app.listen(port, ()=>{
+            console.log(`server is running at ${port}`);
             
         })
 
